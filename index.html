@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GovScheme Detector - Check Fake Government Websites</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Roboto', sans-serif; background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #138808 100%); min-height: 100vh; }
+        
+        .navbar { background: #2c3e50; color: white; padding: 1rem 0; position: sticky; top: 0; z-index: 1000; }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        .nav-links a { color: white; text-decoration: none; margin-left: 2rem; transition: color 0.3s; }
+        .nav-links a:hover { color: #FF9933; }
+        
+        main { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        section { background: white; border-radius: 10px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+        h2 { color: #34495e; margin-bottom: 1rem; font-size: 1.8rem; }
+        
+        .hero { text-align: center; background: linear-gradient(135deg, #FF9933, #FFFFFF, #138808); border: 2px solid #FF9933; }
+        .hero h1 { color: #2c3e50; }
+        
+        /* Scam Alert Banner */
+        .scam-alert {
+            background: #dc3545;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        .scam-alert .close-btn {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        
+        /* Dashboard Stats */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-number { font-size: 2.5rem; font-weight: bold; }
+        .stat-label { font-size: 0.9rem; opacity: 0.9; margin-top: 5px; }
+        
+        .check-container, .search-container { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        input[type="text"], textarea { flex: 1; padding: 1rem; border: 2px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        input[type="text"]:focus, textarea:focus { outline: none; border-color: #FF9933; }
+        
+        button { background: #FF9933; color: white; border: none; padding: 1rem 2rem; border-radius: 5px; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #138808; }
+        
+        .whatsapp-btn { background: #25D366; margin-top: 10px; width: auto; }
+        .whatsapp-btn:hover { background: #128C7E; }
+        
+        .result-card { margin-top: 2rem; padding: 1.5rem; border-radius: 5px; border-left: 4px solid; }
+        .safe { background: #d4edda; border-left-color: #138808; }
+        .warning { background: #fff3cd; border-left-color: #FF9933; }
+        .danger { background: #f8d7da; border-left-color: #dc3545; }
+        .hidden { display: none; }
+        
+        .category-nav { position: sticky; top: 70px; background: white; padding: 10px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .category-nav a { background: #FF9933; color: white; padding: 8px 16px; text-decoration: none; border-radius: 20px; font-size: 14px; }
+        .category-nav a:hover { background: #138808; }
+        
+        .collapsible { background-color: #2c3e50; color: white; cursor: pointer; padding: 18px; width: 100%; border: none; text-align: left; font-size: 18px; font-weight: bold; margin-top: 10px; border-radius: 8px; transition: 0.3s; }
+        .collapsible:hover { background-color: #FF9933; }
+        .collapsible:after { content: '▼'; float: right; }
+        .active:after { content: '▲'; }
+        .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background-color: #f1f1f1; border-radius: 0 0 8px 8px; }
+        
+        .categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; padding: 1.5rem; }
+        .category-card { background: white; border-radius: 8px; padding: 1.5rem; border: 1px solid #ddd; transition: 0.3s; border-top: 4px solid #FF9933; }
+        .category-card:hover { transform: translateY(-5px); box-shadow: 0 6px 12px rgba(0,0,0,0.1); border-top: 4px solid #138808; }
+        .category-card h3 { color: #2c3e50; margin-bottom: 0.5rem; }
+        .category-card a { color: #FF9933; text-decoration: none; word-break: break-all; display: block; margin: 0.5rem 0; }
+        .category-card a:hover { color: #138808; text-decoration: underline; }
+        .category-tag { display: inline-block; padding: 0.25rem 0.75rem; background: #FF9933; color: white; border-radius: 15px; font-size: 0.85rem; margin-top: 0.5rem; }
+        
+        footer { text-align: center; padding: 2rem; background: #2c3e50; color: white; margin-top: 2rem; }
+        #backToTop { position: fixed; bottom: 30px; right: 30px; background: #FF9933; color: white; width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer; font-size: 24px; display: none; z-index: 1000; }
+        #backToTop:hover { background: #138808; }
+        
+        .search-results { margin-top: 1rem; }
+        
+        .ashok-chakra { animation: rotate 10s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        /* Reported Links Styles */
+        .report-status-pending { color: #dc3545; font-weight: bold; }
+        .review-btn { background: #138808; padding: 5px 10px; margin-top: 5px; font-size: 12px; }
+        
+        @media (max-width: 768px) {
+            .nav-container { flex-direction: column; gap: 1rem; }
+            .nav-links a { margin: 0 0.5rem; }
+            h1 { font-size: 1.8rem; }
+            .check-container, .search-container { flex-direction: column; }
+            button { width: 100%; }
+            .stats-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🇮🇳 GovScheme Detector</div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#check">Check Website</a>
+                <a href="#search">Search</a>
+                <a href="#categories">Categories</a>
+                <a href="#report">Report</a>
+                <a href="#reportedLinks">📋 Reports</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- SCAM ALERT BANNER -->
+        <div id="scamAlert" class="scam-alert">
+            <span>🚨 ALERT: New fake PM Kisan website detected! Stay away from pmkisan-help.com 🚨</span>
+            <button class="close-btn" onclick="closeAlert()">✕</button>
+        </div>
+
+        <section id="home" class="hero">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <svg class="ashok-chakra" width="70" height="70" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#000080" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="10" fill="#000080"/>
+                    <g stroke="#000080" stroke-width="1.5">
+                        <line x1="50" y1="5" x2="50" y2="15"/>
+                        <line x1="50" y1="85" x2="50" y2="95"/>
+                        <line x1="5" y1="50" x2="15" y2="50"/>
+                        <line x1="85" y1="50" x2="95" y2="50"/>
+                        <line x1="18" y1="18" x2="25" y2="25"/>
+                        <line x1="75" y1="75" x2="82" y2="82"/>
+                        <line x1="82" y1="18" x2="75" y2="25"/>
+                        <line x1="25" y1="75" x2="18" y2="82"/>
+                    </g>
+                    <g fill="#000080">
+                        <circle cx="50" cy="20" r="2"/>
+                        <circle cx="50" cy="80" r="2"/>
+                        <circle cx="20" cy="50" r="2"/>
+                        <circle cx="80" cy="50" r="2"/>
+                        <circle cx="29" cy="29" r="2"/>
+                        <circle cx="71" cy="71" r="2"/>
+                        <circle cx="71" cy="29" r="2"/>
+                        <circle cx="29" cy="71" r="2"/>
+                    </g>
+                    <g fill="none" stroke="#000080" stroke-width="1">
+                        <path d="M50,15 A35,35 0 1,1 49.9,15" />
+                        <path d="M50,20 A30,30 0 1,1 49.9,20" />
+                        <path d="M50,25 A25,25 0 1,1 49.9,25" />
+                    </g>
+                </svg>
+            </div>
+            <h1>Government Scheme Phishing Detector</h1>
+            <p>Protect yourself from fake PM schemes, job recruitment scams, and Aadhaar update frauds</p>
+            <p style="margin-top: 10px;">🇮🇳 सत्यमेव जयते 🇮🇳</p>
+        </section>
+
+        <!-- DASHBOARD STATISTICS -->
+        <section>
+            <h2>📊 Dashboard</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalChecks">0</div>
+                    <div class="stat-label">Total Websites Checked</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="phishingDetected">0</div>
+                    <div class="stat-label">Phishing Sites Detected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="verifiedSites">65</div>
+                    <div class="stat-label">Verified Government Sites</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalReports">0</div>
+                    <div class="stat-label">Reports Submitted</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="check">
+            <h2>🔍 Check Website Legitimacy</h2>
+            <div class="check-container">
+                <input type="text" id="urlInput" placeholder="Enter website URL (e.g., pmkisan.gov.in)">
+                <button onclick="checkWebsite()">Check Now</button>
+            </div>
+            <button id="whatsappShareBtn" class="whatsapp-btn" onclick="shareOnWhatsApp()" style="display: none;">📱 Share Alert on WhatsApp</button>
+            <div id="result" class="result-card hidden"></div>
+        </section>
+
+        <section id="search">
+            <h2>🔎 Search Government Websites</h2>
+            <p>Search for authentic government schemes, services, and job portals</p>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search for PM schemes, jobs, Aadhaar services...">
+                <button onclick="searchWebsites()">Search</button>
+            </div>
+            <div id="searchResults" class="search-results"></div>
+        </section>
+
+        <section id="categories">
+            <h2>📋 Verified Government Websites</h2>
+            <div class="category-nav">
+                <a href="#schemes">📋 Schemes</a>
+                <a href="#services">🛡️ Services</a>
+                <a href="#jobs">💼 Jobs</a>
+                <a href="#top">⬆️ Top</a>
+            </div>
+            <div id="categoriesContainer"></div>
+        </section>
+
+        <section id="report">
+            <h2>🚨 Report Suspicious Website</h2>
+            <div class="check-container">
+                <input type="text" id="reportUrl" placeholder="Enter suspicious website URL">
+                <button onclick="reportWebsite()">Submit Report</button>
+            </div>
+            <div id="reportMsg" class="result-card hidden"></div>
+        </section>
+
+        <!-- REPORTED LINKS SECTION -->
+        <section id="reportedLinks">
+            <h2>📋 Reported Suspicious Links</h2>
+            <p>List of websites reported by users</p>
+            <div id="reportedList" class="categories-grid"></div>
+            <button onclick="clearAllReports()" style="background: #dc3545; margin-top: 10px;">Clear All Reports</button>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2024 GovScheme Detector - Stay Safe from Online Frauds</p>
+        <p style="font-size: 0.8rem; margin-top: 10px;">🇮🇳 Digital India - Empowered Citizens 🇮🇳</p>
+    </footer>
+
+    <button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        
+        let currentCheckedUrl = '';
+        
+        // Load statistics from localStorage
+        let stats = {
+            totalChecks: parseInt(localStorage.getItem('totalChecks') || '0'),
+            phishingDetected: parseInt(localStorage.getItem('phishingDetected') || '0'),
+            totalReports: parseInt(localStorage.getItem('totalReports') || '0')
+        };
+        
+        function updateStats() {
+            document.getElementById('totalChecks').innerText = stats.totalChecks;
+            document.getElementById('phishingDetected').innerText = stats.phishingDetected;
+            document.getElementById('totalReports').innerText = stats.totalReports;
+            localStorage.setItem('totalChecks', stats.totalChecks);
+            localStorage.setItem('phishingDetected', stats.phishingDetected);
+            localStorage.setItem('totalReports', stats.totalReports);
+        }
+        
+        function closeAlert() {
+            document.getElementById('scamAlert').style.display = 'none';
+        }
+        
+        // ============ REPORTED LINKS FUNCTIONS ============
+        function loadReportedLinks() {
+            let reports = JSON.parse(localStorage.getItem('phishingReports') || '[]');
+            let container = document.getElementById('reportedList');
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<p>No reports yet. Be the first to report a fake website!</p>';
+                return;
+            }
+            
+            let html = '';
+            reports.reverse().forEach((report, index) => {
+                let originalIndex = reports.length - 1 - index;
+                html += `
+                    <div class="category-card">
+                        <h3>🚨 Report #${reports.length - index}</h3>
+                        <p><strong>URL:</strong> <a href="${report.url}" target="_blank">${report.url}</a></p>
+                        <p><strong>Reported on:</strong> ${report.date}</p>
+                        <p><strong>Status:</strong> <span class="report-status-pending">Pending Review</span></p>
+                        <button onclick="markAsReviewed(${originalIndex})" class="review-btn">✓ Mark as Reviewed</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        
+        function saveReport(url) {
+            let reports = JSON.parse(localStorage.getItem('phishingReports') || '[]');
+            reports.push({
+                url: url,
+                date: new Date().toLocaleString(),
+                status: 'pending'
+            });
+            localStorage.setItem('phishingReports', JSON.stringify(reports));
+            loadReportedLinks();
+        }
+        
+        function clearAllReports() {
+            if(confirm('⚠️ Are you sure you want to delete all reported links?')) {
+                localStorage.removeItem('phishingReports');
+                loadReportedLinks();
+                alert('✅ All reports cleared!');
+            }
+        }
+        
+        function markAsReviewed(index) {
+            let reports = JSON.parse(localStorage.getItem('phishingReports') || '[]');
+            reports[index].status = 'reviewed';
+            localStorage.setItem('phishingReports', JSON.stringify(reports));
+            loadReportedLinks();
+        }
+        
+        updateStats();
+        loadReportedLinks();
+
+        window.onscroll = function() {
+            let btn = document.getElementById('backToTop');
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                btn.style.display = "block";
+            } else {
+                btn.style.display = "none";
+            }
+        };
+
+        document.querySelectorAll('.nav-links a, .category-nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const id = link.getAttribute('href');
+                if (id === '#top') window.scrollTo({top: 0, behavior: 'smooth'});
+                else document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        async function checkWebsite() {
+            const url = document.getElementById('urlInput').value;
+            const resultDiv = document.getElementById('result');
+            const whatsappBtn = document.getElementById('whatsappShareBtn');
+            
+            if (!url) { alert('Please enter a URL'); return; }
+            
+            currentCheckedUrl = url;
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = '<p>⏳ Checking...</p>';
+            whatsappBtn.style.display = 'none';
+            
+            stats.totalChecks++;
+            updateStats();
+            
+            try {
+                const res = await fetch(`${API_URL}/check-website`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+                const data = await res.json();
+                
+                let className = 'warning';
+                if (data.is_legitimate) className = 'safe';
+                else if (data.confidence < 30) className = 'danger';
+                
+                if (!data.is_legitimate && data.confidence < 50) {
+                    stats.phishingDetected++;
+                    updateStats();
+                }
+                
+                let html = `<div class="${className}"><h3>${data.message}</h3><p><strong>Confidence:</strong> ${data.confidence}%</p>`;
+                if (data.details) html += `<p><strong>Official:</strong> ${data.details.name}</p><p><strong>Category:</strong> ${data.details.category}</p>`;
+                if (data.phishing_words) html += `<p><strong>⚠️ Phishing words:</strong> ${data.phishing_words.join(', ')}</p>`;
+                if (data.domain) html += `<p><strong>Domain:</strong> ${data.domain}</p>`;
+                html += `</div>`;
+                resultDiv.innerHTML = html;
+                
+                if (!data.is_legitimate && data.confidence < 80) {
+                    whatsappBtn.style.display = 'block';
+                }
+                
+            } catch(e) {
+                resultDiv.innerHTML = `<div class="danger"><h3>❌ Connection Error</h3><p>Run: python app.py</p></div>`;
+            }
+        }
+
+        function shareOnWhatsApp() {
+            if (!currentCheckedUrl) {
+                alert('Please check a website first');
+                return;
+            }
+            
+            let message = `🚨 *FAKE GOVERNMENT WEBSITE ALERT!* 🚨\n\n` +
+                          `⚠️ *Suspicious Website:* ${currentCheckedUrl}\n\n` +
+                          `❌ This appears to be a *FAKE* government website.\n\n` +
+                          `🔍 *How to stay safe:*\n` +
+                          `• Always check for .gov.in domain\n` +
+                          `• Never share personal information on unverified sites\n` +
+                          `• Use GovScheme Detector to verify any website\n\n` +
+                          `🛡️ *Share this alert to protect others!*\n\n` +
+                          `🇮🇳 *GovScheme Detector* - Be Aware, Be Safe!`;
+            
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        async function searchWebsites() {
+            const query = document.getElementById('searchInput').value;
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (query.length < 2) {
+                resultsDiv.innerHTML = '<p>⚠️ Enter at least 2 characters to search</p>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<p>⏳ Searching...</p>';
+            
+            try {
+                const res = await fetch(`${API_URL}/search?q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                
+                if (data.results.length === 0) {
+                    resultsDiv.innerHTML = '<p>❌ No results found</p>';
+                    return;
+                }
+                
+                let html = '<h3>📌 Search Results:</h3><div class="categories-grid">';
+                data.results.forEach(site => {
+                    html += `
+                        <div class="category-card">
+                            <h3>${site.name}</h3>
+                            <p>${site.description}</p>
+                            <a href="${site.url}" target="_blank">${site.url}</a>
+                            <span class="category-tag">${site.category}</span>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                resultsDiv.innerHTML = html;
+                
+            } catch(e) {
+                resultsDiv.innerHTML = '<p>❌ Error performing search. Please try again.</p>';
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${API_URL}/categories`);
+                const data = await res.json();
+                let html = '';
+                
+                for (const [catName, sites] of Object.entries(data)) {
+                    let displayName = catName.replace('_', ' ').toUpperCase();
+                    let sectionId = catName.replace('_', '');
+                    
+                    html += `<div id="${sectionId}">`;
+                    html += `<button class="collapsible">📁 ${displayName} (${sites.length} websites)</button>`;
+                    html += `<div class="collapsible-content"><div class="categories-grid">`;
+                    
+                    sites.forEach(site => {
+                        html += `
+                            <div class="category-card">
+                                <h3>${site.name}</h3>
+                                <p>${site.description}</p>
+                                <a href="${site.url}" target="_blank">${site.url}</a>
+                                <span class="category-tag">${site.category}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `</div></div></div>`;
+                }
+                
+                document.getElementById('categoriesContainer').innerHTML = html;
+                
+                var coll = document.getElementsByClassName("collapsible");
+                for (var i = 0; i < coll.length; i++) {
+                    coll[i].addEventListener("click", function() {
+                        this.classList.toggle("active");
+                        var content = this.nextElementSibling;
+                        if (content.style.maxHeight) {
+                            content.style.maxHeight = null;
+                        } else {
+                            content.style.maxHeight = content.scrollHeight + "px";
+                        }
+                    });
+                }
+                
+            } catch(e) {
+                document.getElementById('categoriesContainer').innerHTML = '<p>Loading categories...</p>';
+            }
+        }
+
+        async function reportWebsite() {
+            const url = document.getElementById('reportUrl').value;
+            const msgDiv = document.getElementById('reportMsg');
+            if (!url) { alert('Enter URL'); return; }
+            try {
+                await fetch(`${API_URL}/report-phishing`, { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ url: url }) 
+                });
+                
+                // Save to localStorage
+                saveReport(url);
+                
+                msgDiv.classList.remove('hidden');
+                msgDiv.innerHTML = `<div class="safe"><h3>✅ Thank you for reporting!</h3></div>`;
+                document.getElementById('reportUrl').value = '';
+                stats.totalReports++;
+                updateStats();
+                setTimeout(() => msgDiv.classList.add('hidden'), 3000);
+            } catch(e) { msgDiv.innerHTML = `<div class="danger"><h3>❌ Error</h3></div>`; }
+        }
+
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') { checkWebsite(); }
+        });
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') { searchWebsites(); }
+        });
+        document.getElementById('reportUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') { reportWebsite(); }
+        });
+
+        loadCategories();
+        
+        // Rotating scam alerts
+        const alerts = [
+            "🚨 ALERT: New fake PM Kisan website detected! Stay away from pmkisan-help.com 🚨",
+            "🚨 ALERT: Fake job portal 'sarkari-job-apply.com' asking for money! 🚨",
+            "🚨 ALERT: Aadhaar update scam - uidai-update.com is fake! Only use uidai.gov.in 🚨",
+            "🚨 ALERT: Fake PM Awas Yojana website demanding registration fee! 🚨"
+        ];
+        let alertIndex = 0;
+        setInterval(() => {
+            alertIndex = (alertIndex + 1) % alerts.length;
+            let alertDiv = document.getElementById('scamAlert');
+            if (alertDiv) {
+                alertDiv.innerHTML = `<span>${alerts[alertIndex]}</span><button class="close-btn" onclick="closeAlert()">✕</button>`;
+            }
+        }, 10000);
+    </script>
+</body>
+</html>

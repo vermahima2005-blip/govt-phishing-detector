@@ -1,0 +1,116 @@
+{
+  "government_schemes": [
+    {
+      "name": "PM Kisan Samman Nidhi",
+      "url": "https://pmkisan.gov.in",
+      "category": "Scheme",
+      "description": "Official PM Kisan portal for farmer benefits"
+    },
+    {
+      "name": "PM Awas Yojana",
+      "url": "https://pmaymis.gov.in",
+      "category": "Scheme",
+      "description": "Pradhan Mantri Awas Yojana official site"
+    },
+    {
+      "name": "Ayushman Bharat",
+      "url": "https://pmjay.gov.in",
+      "category": "Scheme",
+      "description": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana"
+    },
+    {
+      "name": "Digital India",
+      "url": "https://digitalindia.gov.in",
+      "category": "Scheme",
+      "description": "Official Digital India website"
+    },
+    {
+      "name": "Skill India",
+      "url": "https://skillindia.gov.in",
+      "category": "Scheme",
+      "description": "Official Skill India portal"
+    },
+    {
+      "name": "Startup India",
+      "url": "https://startupindia.gov.in",
+      "category": "Scheme",
+      "description": "Official Startup India website"
+    }
+  ],
+  "government_services": [
+    {
+      "name": "UIDAI Aadhaar",
+      "url": "https://uidai.gov.in",
+      "category": "Service",
+      "description": "Official UIDAI website for Aadhaar services"
+    },
+    {
+      "name": "Income Tax e-Filing",
+      "url": "https://incometaxindiaefiling.gov.in",
+      "category": "Service",
+      "description": "Official Income Tax e-filing portal"
+    },
+    {
+      "name": "EPFO",
+      "url": "https://epfindia.gov.in",
+      "category": "Service",
+      "description": "Employees' Provident Fund Organisation"
+    },
+    {
+      "name": "NSDL PAN",
+      "url": "https://www.tin-nsdl.com",
+      "category": "Service",
+      "description": "NSDL PAN card services"
+    },
+    {
+      "name": "Passport Seva",
+      "url": "https://passportindia.gov.in",
+      "category": "Service",
+      "description": "Official passport services portal"
+    },
+    {
+      "name": "DigiLocker",
+      "url": "https://digilocker.gov.in",
+      "category": "Service",
+      "description": "Official DigiLocker platform"
+    }
+  ],
+  "job_portals": [
+    {
+      "name": "National Career Service",
+      "url": "https://www.ncs.gov.in",
+      "category": "Job",
+      "description": "Government job portal by Ministry of Labour"
+    },
+    {
+      "name": "Sarkari Naukri",
+      "url": "https://www.sarkarinaukri.gov.in",
+      "category": "Job",
+      "description": "Official government job portal"
+    },
+    {
+      "name": "UPSC",
+      "url": "https://upsc.gov.in",
+      "category": "Job",
+      "description": "Union Public Service Commission official site"
+    },
+    {
+      "name": "SSC",
+      "url": "https://ssc.nic.in",
+      "category": "Job",
+      "description": "Staff Selection Commission official site"
+    },
+    {
+      "name": "RRB",
+      "url": "https://rrbcdg.gov.in",
+      "category": "Job",
+      "description": "Railway Recruitment Board"
+    },
+    {
+      "name": "Banking Jobs",
+      "url": "https://www.ibps.in",
+      "category": "Job",
+      "description": "Institute of Banking Personnel Selection"
+    }
+  ]
+}
